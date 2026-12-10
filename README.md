@@ -1,13 +1,12 @@
 # Infinite Archive
 
-**An endless, pannable field of images from the world's public-domain collections — museums, libraries, archives, space agencies and aggregators — in one continuous view.**
+**An endless, pannable field of images from the world's open-access collections — museums, libraries, archives, space agencies and aggregators — in one continuous view.**
 
 Drag to wander, scroll to pan, hold an arrow key to accelerate, and click any image to inspect it. There is no end to the plane: new images stream in as you move.
 
 [![Live demo](https://img.shields.io/badge/live-anas--artboard.vercel.app-b4472f?style=flat-square)](https://anas-artboard.vercel.app)
 ![Static](https://img.shields.io/badge/static-no%20build%20step-1f2a30?style=flat-square)
 ![Vanilla JS](https://img.shields.io/badge/frontend-vanilla%20JS-1f2a30?style=flat-square)
-![Python](https://img.shields.io/badge/crawler-Python%203%20stdlib-1f2a30?style=flat-square)
 
 ![Infinite Archive screenshot](docs/screenshot.png)
 
@@ -25,48 +24,43 @@ Drag to wander, scroll to pan, hold an arrow key to accelerate, and click any im
   - [Search and discovery](#search-and-discovery)
   - [Favorites, interests and taste](#favorites-interests-and-taste)
   - [Drift, focus and color](#drift-focus-and-color)
-  - [Lightbox and provenance](#lightbox-and-provenance)
-- [Local Cosmos mirror](#local-cosmos-mirror)
+  - [Lightbox and source information](#lightbox-and-source-information)
 - [Architecture](#architecture)
   - [Project structure](#project-structure)
   - [Adapter contract](#adapter-contract)
   - [Adding a collection](#adding-a-collection)
 - [Configuration](#configuration)
 - [Deployment](#deployment)
-- [Testing](#testing)
 - [Privacy and security](#privacy-and-security)
 - [Notes and limits](#notes-and-limits)
-- [License](#license)
 
 ---
 
 ## Highlights
 
 - **An infinite, pannable image plane** with column masonry, DOM virtualization, inertia, zoom, keyboard navigation and a pooled, recycling image supply.
-- **14 remote collections** — 11 keyless and 3 with free API keys — plus an optional **local Cosmos mirror**.
+- **14 remote collections** — 11 keyless and 3 with free API keys.
 - **Global search** across every enabled collection, with theme chips and search history.
 - **A personal library**: favorites, interests/taste learning, “more like this”, “less like this”, hidden images, export/import and reset.
 - **Drift mode** with an adjustable speed slider (25%–400%) and a distraction-free **Focus/Zen mode**.
 - **Color filtering** by preset or custom color, using API color metadata where available and canvas sampling elsewhere.
-- **A detail lightbox** with source links, license labels, creator/date/medium metadata, citation copy, favorites and navigation.
+- **A detail lightbox** with source links, rights labels, creator/date/medium metadata, citation copy, favorites and navigation.
 - **Local-first by design**: no accounts, no analytics, no backend, and no API keys in the deployed bundle.
-- **An optional, resumable Cosmos crawler** that stores metadata in SQLite and images on disk, then exports a sharded manifest the art board can read.
 
 ## Live demo
 
 **https://anas-artboard.vercel.app**
 
-The deployed site is a static snapshot. Remote collections stream from their institutions; the optional Cosmos mirror is included only when a snapshot is built with `tools/build_dist.py`.
+The deployed site is a static snapshot. Images stream from the institutions' own servers.
 
 ## Quick start
 
 ### Requirements
 
 - A modern browser.
-- **Node.js** (for the local server) *or* any static file server.
-- **Python 3** only if you want to build/update the local Cosmos mirror or run its tests.
+- **Node.js** for the local server, or any static file server.
 
-There is no build step and no runtime dependency for the website itself.
+There is no build step and no runtime dependency.
 
 ### Run locally
 
@@ -76,7 +70,7 @@ node server.mjs
 # open http://localhost:8137
 ```
 
-`server.mjs` is a tiny static server that also injects local API keys from `.env` into the page at request time. Nothing is written back to disk.
+`server.mjs` is a tiny static server that can also inject local API keys from `.env` into the page at request time. Nothing is written back to disk.
 
 If you do not need keys, any static server works:
 
@@ -96,7 +90,7 @@ EUROPEANA_API_KEY=...
 HARVARD_API_KEY=...
 ```
 
-`.env` is gitignored, `.vercelignore`d, and never served by `server.mjs`. You can also paste a key directly into the **Library** panel; those keys are stored in your browser's `localStorage` and sent only to the institution's own API.
+`.env` is gitignored and is never served. You can also paste a key directly into the **Library** panel; those keys are stored in your browser's `localStorage` and sent only to the institution's own API.
 
 ## Controls
 
@@ -129,7 +123,7 @@ HARVARD_API_KEY=...
 | **Art Institute of Chicago** | Paintings, prints, photographs, objects |
 | **Cleveland Museum of Art** | Open-access highlights, all CC0 |
 | **Victoria and Albert Museum** | Textiles, pattern books, wallpaper, ceramics, fashion |
-| **Wikimedia Commons** | The enormous commons: art, maps, plates, photos, textures |
+| **Wikimedia Commons** | The commons: art, maps, plates, photos, textures |
 | **Internet Archive** | Book illustrations, ephemera, maps, scanned history |
 | **Openverse** | CC0 / public-domain images indexed from across the web |
 | **Library of Congress** | Photographs, maps, posters, prints |
@@ -144,10 +138,6 @@ HARVARD_API_KEY=...
 | **Smithsonian Institution** | <https://api.data.gov/signup/> |
 | **Europeana** | <https://pro.europeana.eu/page/get-api> |
 | **Harvard Art Museums** | <https://harvardartmuseums.org/collections/api> |
-
-### Optional local collection
-
-**Cosmos · Local Mirror** appears when `cosmos-mirror/manifest/index.json` exists. It streams only images downloaded to `cosmos-mirror/images/`; it never hotlinks the mirror's remote URLs. See [Local Cosmos mirror](#local-cosmos-mirror).
 
 ## Features
 
@@ -181,64 +171,19 @@ The personal library lives entirely in `localStorage`:
 
 - **Drift** (`D`) slowly wanders the plane on its own. The dock slider sets speed from **25% to 400%**, remembered between visits.
 - **Focus** (`Z`) hides the chrome and leaves the images. `Esc` exits.
-- **Color** filters the field toward images dominated by a chosen swatch or custom color. The matcher uses API color metadata where available (Art Institute of Chicago, The Met) and canvas sampling of thumbnails elsewhere. It understands hue families and neutral targets (black, white, cream, grey), and color-word-augmented source queries help find matching supply. Hosts that block cross-origin canvas reads are de-prioritized while a color filter is active. Pick the active swatch again or press **Clear** to remove the filter.
+- **Color** filters the field toward images dominated by a chosen swatch or custom color. The matcher uses API color metadata where available (Art Institute of Chicago, The Met) and canvas sampling of thumbnails elsewhere. It understands hue families and neutral targets such as black, white, cream and grey, and color-word-augmented source queries help find matching supply. Pick the active swatch again or press **Clear** to remove the filter.
 
-### Lightbox and provenance
+### Lightbox and source information
 
 Clicking a tile opens a detail view with:
 
 - creator, title, date, medium and description where supplied;
-- the institution's own license/rights label;
+- the institution's own rights label;
 - a link back to the source record;
 - citation copy;
 - favorite, more/less like this, hide, and previous/next navigation.
 
-Rights labels are preserved as supplied by each institution. **Public domain is the target, not a guarantee** — verify the source record before reusing an image.
-
-## Local Cosmos mirror
-
-`tools/cosmos_mirror.py` builds a polite, resumable mirror of Cosmos's public surfaces into `cosmos-mirror/`:
-
-- metadata in **SQLite** (`mirror.db`);
-- images on disk (`images/`);
-- a sharded JSON manifest (`manifest/index.json` + `shard-NNNNN.json`) for the art board.
-
-It is **local-only by default**: `cosmos-mirror/` is gitignored and excluded from deployment. The `cosmos-local` adapter only shows images that exist on disk; it never falls back to remote URLs.
-
-### Build a mirror
-
-```bash
-# create the DB and queue Public Work + general public-surface work
-python tools/cosmos_mirror.py init
-
-# collect metadata first (no image downloads)
-python tools/cosmos_mirror.py run --only api --max-requests 200
-
-# then download images
-python tools/cosmos_mirror.py run --only images --max-requests 200
-
-# inspect progress or re-export the manifest
-python tools/cosmos_mirror.py stats
-python tools/cosmos_mirror.py export
-```
-
-Every task and image is deduplicated, so repeated runs resume where they left off. `--max-requests` is a per-run budget; `--delay` controls politeness (default 1.5 s). The crawler is single-threaded, sends no credentials, and backs off on HTTP 429 and 5xx responses.
-
-### Coverage
-
-The queue draws from:
-
-- Public Work search and similarity listings;
-- general image search;
-- cluster search and cluster element listings;
-- explore categories and the public sitemap;
-- the 289 hardcoded Public Work home seeds.
-
-`expand` mines stored captions for new search terms. `--expand-similar` and `--expand-users` add Public Work similarity and public-user element listings. There is no full-corpus export, so this is a best-effort mirror of what the public surfaces expose.
-
-### Keep it private
-
-The mirror is excluded from git and from Vercel snapshots by default. `server.mjs` serves only `cosmos-mirror/manifest/` and `cosmos-mirror/images/`; it refuses `mirror.db`, dotfiles and path traversal.
+Rights labels are preserved as supplied by each institution. Check the source record before reusing an image.
 
 ## Architecture
 
@@ -251,22 +196,12 @@ The mirror is excluded from git and from Vercel snapshots by default. `server.mj
 │   └── styles.css          # visual system and layout
 ├── js/
 │   ├── util.js             # fetch, storage, formatting, color helpers
-│   ├── sources.js          # collection adapters (including cosmos-local)
+│   ├── sources.js          # collection adapters
 │   ├── engine.js           # infinite plane, scheduler, color matcher
 │   ├── library.js          # favorites, interests, hidden images, persistence
 │   └── app.js              # UI shell, search, lightbox, settings
 ├── server.mjs              # local static server + .env key injection
 ├── serve.cmd               # Windows launcher
-├── tools/
-│   ├── cosmos_mirror.py    # resumable crawler + manifest exporter
-│   ├── cosmos_terms.txt    # discovery terms
-│   ├── public_work_seeds.json
-│   └── build_dist.py       # safe static snapshot builder
-├── test/
-│   ├── cosmos-local.test.mjs
-│   ├── cosmos-e2e.test.mjs
-│   ├── test_cosmos_mirror.py
-│   └── test_build_dist.py
 ├── docs/
 │   └── screenshot.png
 ├── .env.example
@@ -363,78 +298,38 @@ The local server injects `.env` values as `window.IA_LOCAL_KEYS` at request time
 
 ## Deployment
 
-### Static snapshot to Vercel
+The site is a static folder, so it can be deployed to Vercel, GitHub Pages, Netlify, Cloudflare Pages, S3 or nginx.
 
-`tools/build_dist.py` creates a clean `dist/` containing only the site and the mirror's public assets. It never copies `.env`, `server.mjs`, `tools/`, `test/`, or `cosmos-mirror/mirror.db`.
-
-```bash
-python tools/build_dist.py
-vercel deploy dist --prod --yes --project anas-artboard
-```
-
-After more crawling, rebuild and redeploy:
+### Vercel
 
 ```bash
-python tools/cosmos_mirror.py run --only api --max-requests 500
-python tools/cosmos_mirror.py run --only images --max-requests 500
-python tools/build_dist.py
-vercel deploy dist --prod --yes --project anas-artboard
+vercel deploy --prod --yes --project anas-artboard
 ```
 
-> [!NOTE]
-> A public deployment makes the mirrored images public under `/cosmos-mirror/images/...`. Keep the mirror out of `dist/` or use Vercel access controls if it must stay private.
+`.vercelignore` keeps local secrets and tooling out of the deployment. The site is served exactly as it is locally, without the Node server.
 
 ### Other static hosts
 
-The same folder works on GitHub Pages, Netlify, Cloudflare Pages, S3 or nginx. For a host without the local mirror, the `cosmos-local` collection is simply empty.
+Upload the folder as-is. No build command is required.
 
-### Auto-updating mirror
-
-Vercel cannot run the Python crawler or persist SQLite/images on its serverless filesystem. For a live mirror, run the crawler on a machine, VPS or CI schedule, upload `manifest/` and `images/` to S3, R2 or Vercel Blob, and point the `cosmos-local` adapter at that base URL.
-
-## Testing
-
-The site itself is dependency-free. The browser test has a dev-only Playwright dependency in `test/package.json`.
-
-```bash
-# adapter contract and shard pagination
-node --test test/cosmos-local.test.mjs
-
-# crawler store, task processing, manifest export, explore parser
-python -m unittest discover -s test -p "test_cosmos_mirror.py"
-
-# build snapshot safety
-python -m unittest discover -s test -p "test_build_dist.py"
-
-# browser render of the local collection (install once)
-npm install --prefix test
-node --test test/cosmos-e2e.test.mjs
-```
-
-The tests cover the adapter's public `fetch({cursor, query})` contract, shard pagination and wrapping, local-only image behavior, crawler dedupe/resume/export, explore parsing, build-snapshot exclusions, and an end-to-end browser render.
+> [!NOTE]
+> Deployed sites do not receive `.env`. Paste keys into the Library panel on the deployed site, or use the keyless collections.
 
 ## Privacy and security
 
 - No accounts, analytics or tracking.
 - API keys stay in `.env` locally or in your browser's `localStorage`; they are never bundled into a deployment.
-- `.env`, `.env.*`, `cosmos-mirror/`, `dist/`, `node_modules/` and Python caches are gitignored.
-- The local server refuses dotfiles and serves only `manifest/` and `images/` from the mirror — never `mirror.db`.
-- The snapshot builder copies only public site assets and mirror manifest/images.
-- Scraped content is treated as data. The crawler does not execute instructions found in pages.
+- `.env`, `.env.*`, `dist/`, `node_modules/` and Python caches are gitignored.
+- The local server refuses dotfiles and path traversal.
+- The deployed site is static and has no server-side data collection.
 
 ## Notes and limits
 
 - **Search** is delegated to each collection's own API. Collections that cannot search ignore it.
-- **Hotlinking:** some institutions reject localhost referrers. Tiles are requested with no referrer and fall back to a source-page card when an image is refused.
-- **Rate limits:** anonymous APIs can throttle. Sources that answer `429` or `401` are retried with a cooldown, and the Library panel shows source state.
-- **CORS:** most included APIs allow browser requests. Library of Congress, Wikimedia Commons and the Art Institute of Chicago API are retried through public CORS proxies (`r.jina.ai`, then `allorigins.win`) when direct requests fail. No API keys are sent through those proxies. DPLA is not included because it has no usable CORS headers.
-- **Rights are not uniform.** Institutions use CC0, Public Domain Mark, “no known restrictions”, CC BY and other labels. Each lightbox preserves the source's label and links back. Verify before republishing.
-- **Remote collections are hotlinked** from their institutions. The optional Cosmos mirror is the exception: it stores images locally when you choose to build it.
-- **Mirror coverage is best-effort.** There is no full-corpus export; the queue covers public search, clusters, explore pages, sitemap pages and the Public Work home seeds.
-
-## License
-
-No license file is currently included for the code. Images and metadata remain under the terms supplied by their source institutions; check each record before reuse.
+- **Image availability:** some institutions restrict embedding or apply rate limits. Sources that answer `429` or `401` are retried with a cooldown, and the Library panel shows source state. Tiles that cannot load fall back to a card that opens the source record.
+- **CORS:** most included APIs allow browser requests. Some sources may be unavailable in a static browser app when their servers do not permit cross-origin reads.
+- **Rights are not uniform.** Institutions use CC0, Public Domain Mark, “no known restrictions”, CC BY and other labels. Each lightbox preserves the source's label and links back. Check the source record before reusing an image.
+- **Images are referenced from their institutions' own servers**; the static site does not host a copy of the collections.
 
 ---
 
