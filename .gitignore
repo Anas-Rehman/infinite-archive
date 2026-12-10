@@ -1,0 +1,22 @@
+# local secrets
+.env
+.env.*
+!.env.example
+
+# tooling
+node_modules/
+.vercel/
+
+# local-only Cosmos mirror (images + metadata)
+cosmos-mirror/
+
+# os noise
+.DS_Store
+Thumbs.db
+
+# python cache
+__pycache__/
+*.pyc
+
+# local deployment snapshot
+dist/

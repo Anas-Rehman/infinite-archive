@@ -1,0 +1,10 @@
+# never upload local secrets or local-only tooling
+.env
+.env.*
+server.mjs
+serve.cmd
+README.md
+tools/
+test/
+cosmos-mirror/
+dist/

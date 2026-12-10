@@ -1,0 +1,188 @@
+abstract
+aerial
+african art
+album art
+alchemy
+anatomy
+ancient egypt
+ancient greece
+ancient rome
+animals
+anime
+architecture
+archive
+art deco
+art nouveau
+artifact
+astronaut
+astronomy
+atlas
+automotive
+aztec
+baroque
+bauhaus
+birds
+blossfeldt
+botanical
+brutalist
+brutalist poster
+calligraphy
+camera
+caravaggio
+cave painting
+ceramic
+chinese art
+cinema
+cityscape
+classicism
+collage
+color study
+comic
+conceptual art
+constructivism
+cosmos
+costume
+cubism
+cyanotype
+dance
+darkroom
+de stijl
+desert
+design
+diagram
+documentary
+drawing
+dreamscape
+embroidery
+engraving
+etching
+expressionism
+fashion
+film still
+flowers
+folk art
+forest
+fresco
+futurism
+galaxy
+geometry
+gothic
+graphic design
+greek
+grid
+handmade
+hieroglyph
+hippie
+history
+horse
+illustration
+impressionism
+industrial design
+ink
+interior
+islamic art
+japanese
+jewelry
+kinetic
+korean art
+landscape
+lettering
+library
+light
+lithograph
+macro
+manuscript
+map
+marble
+marine
+mask
+maximalism
+medieval
+middle eastern
+minimalism
+miniature
+modern art
+monograph
+mosaic
+mountain
+museum
+music
+mythology
+nasa
+nature
+nautical
+neon
+nordic
+ocean
+oil painting
+old master
+optical art
+ornament
+painting
+paper
+pattern
+persian
+perspective
+photography
+picasso
+plants
+portrait
+poster
+pottery
+prehistoric
+printmaking
+product design
+psychedelic
+public domain
+punk
+quilt
+radio
+record cover
+renaissance
+retro
+risograph
+river
+robot
+rococo
+roman
+russian
+satellite
+scandinavian
+science
+scientific illustration
+screen print
+sculpture
+seaside
+sketch
+sky
+space
+specimen
+still life
+street photography
+studio
+sumi-e
+surrealism
+symbolist
+tapestry
+tattoo
+textile
+theater
+tiles
+topography
+travel
+tree
+typography
+ukiyo-e
+underwater
+universe
+van gogh
+vector
+vintage
+volcano
+watercolor
+weaving
+western
+wildlife
+woodcut
+workshop
+zen

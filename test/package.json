@@ -1,0 +1,12 @@
+{
+  "name": "infinite-archive-tests",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only test dependencies for the local mirror browser test",
+  "scripts": {
+    "test:e2e": "node --test cosmos-e2e.test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.55.0"
+  }
+}

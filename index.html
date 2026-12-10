@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Infinite Archive · a field of public-domain images</title>
+<meta name="description" content="An infinite, pannable field of images from the world's public-domain collections: museums, libraries, archives, space agencies and more.">
+<meta name="theme-color" content="#f2ede4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f2ede4'/%3E%3Cpath d='M18 32c0-9 6-15 14-15s14 6 14 15-6 15-14 15-14-6-14-15zm4 0c0 7 4 11 10 11s10-4 10-11-4-11-10-11-10 4-10 11z' fill='%231f2a30'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23b4472f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="stage" class="stage" aria-label="Infinite image plane. Drag to pan, scroll to move, click an image to inspect it.">
+  <div id="content" class="content"></div>
+</div>
+<div class="vignette" aria-hidden="true"></div>
+
+<div id="tileActions" class="tile-actions" hidden>
+  <button type="button" data-act="fav" aria-label="Save to favorites" title="Favorite (F)">♥</button>
+  <button type="button" data-act="more" aria-label="More like this" title="More like this">+</button>
+  <button type="button" data-act="less" aria-label="Less like this" title="Less like this">−</button>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="#" id="brand" aria-label="Infinite Archive, recenter">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="22" height="22"><path d="M6 16c0-6 4-10 10-10s10 4 10 10-4 10-10 10S6 22 6 16Zm3 0c0 4.5 2.8 7 7 7s7-2.5 7-7-2.8-7-7-7-7 2.5-7 7Z" fill="currentColor"/><circle cx="16" cy="16" r="3" fill="#b4472f"/></svg>
+    </span>
+    <span class="brand-text">Infinite&nbsp;Archive</span>
+  </a>
+
+  <div class="search" role="search">
+    <svg class="search-icon" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <input id="searchInput" type="search" list="searchHistory" placeholder="Search every collection…" autocomplete="off" spellcheck="false" aria-label="Search every collection">
+    <datalist id="searchHistory"></datalist>
+    <button id="searchClear" class="search-clear" type="button" aria-label="Clear search" hidden>&times;</button>
+  </div>
+
+  <button id="sourcesBtn" class="pill-btn" type="button" aria-expanded="false" aria-controls="sourcesPanel">
+    <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span>Library</span>
+    <span id="sourceCount" class="count-badge">0</span>
+  </button>
+</header>
+
+<div id="hint" class="hint">
+  <span>Drag to wander</span><i></i><span>Scroll to pan</span><i></i><span>Hover an image for actions</span>
+</div>
+
+<div class="dock" role="toolbar" aria-label="View controls">
+  <div class="dock-group">
+    <button id="zoomOut" class="icon-btn" type="button" aria-label="Zoom out">&minus;</button>
+    <span id="zoomLabel" class="zoom-label" aria-live="polite">100%</span>
+    <button id="zoomIn" class="icon-btn" type="button" aria-label="Zoom in">+</button>
+  </div>
+  <div class="dock-sep" aria-hidden="true"></div>
+  <button id="shuffleBtn" class="dock-btn" type="button" title="Fetch a fresh mix (S)">
+    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 5h3c4 0 4 10 8 10h3M14 2l3 3-3 3M3 15h3c1.5 0 2.4-1.4 3.2-3M14 12l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Shuffle</span>
+  </button>
+  <button id="homeBtn" class="dock-btn" type="button" title="Recenter (0)">
+    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="1.6" fill="currentColor"/></svg>
+    <span>Recenter</span>
+  </button>
+  <button id="driftBtn" class="dock-btn" type="button" title="Drift slowly (D)" aria-pressed="false">
+    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 12c3 0 3-4 6-4s3 4 6 4 2-2 2-2M3 8c3 0 3-4 6-4s3 4 6 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span>Drift</span>
+  </button>
+  <label id="driftSpeedWrap" class="drift-speed" title="Drift speed">
+    <input id="driftSpeed" type="range" min="25" max="400" step="5" value="100" aria-label="Drift speed">
+  </label>
+  <div id="colorWrap" class="color-wrap">
+    <button id="colorBtn" class="dock-btn" type="button" title="Filter the field by color" aria-expanded="false" aria-controls="colorPop">
+      <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14c1.2 0 2-.9 2-2 0-.6-.3-1-.3-1.6 0-.9.7-1.4 1.7-1.4H15a3 3 0 0 0 2-3c0-3.6-3.1-6-7-6Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="7.4" cy="8" r="1.15" fill="currentColor"/><circle cx="10.6" cy="6.4" r="1.15" fill="currentColor"/><circle cx="13.6" cy="8.4" r="1.15" fill="currentColor"/></svg>
+      <span>Color</span>
+      <i id="colorDot" class="color-dot" hidden></i>
+    </button>
+    <div id="colorPop" class="color-pop" hidden>
+      <div id="swatches" class="swatches" role="listbox" aria-label="Pick a color"></div>
+      <div class="color-pop-row">
+        <label class="custom-color">Custom <input id="colorCustom" type="color" value="#b4472f"></label>
+        <button id="colorClear" class="mini-btn" type="button">Clear</button>
+      </div>
+    </div>
+  </div>
+  <button id="zenBtn" class="dock-btn" type="button" title="Focus mode (Z)">
+    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Focus</span>
+  </button>
+  <div class="dock-sep" aria-hidden="true"></div>
+  <div id="status" class="status" aria-live="off">
+    <span class="spinner" aria-hidden="true"></span>
+    <span id="statusText">Opening the archive…</span>
+  </div>
+</div>
+
+<button id="zenExit" class="zen-exit" type="button" hidden>Exit focus <span>Esc</span></button>
+
+<div id="emptyState" class="empty-state" hidden>
+  <div class="empty-card">
+    <h2>The archive is quiet</h2>
+    <p id="emptyMessage">Every enabled collection failed to answer. Check your connection, or open the library and try another source.</p>
+    <div class="empty-actions">
+      <button id="retryBtn" class="primary-btn" type="button">Try again</button>
+      <button id="emptySourcesBtn" class="ghost-btn" type="button">Open library</button>
+    </div>
+  </div>
+</div>
+
+<aside id="sourcesPanel" class="panel" aria-label="Library" aria-hidden="true">
+  <div class="panel-head">
+    <div>
+      <h2>Library</h2>
+      <p class="panel-sub">Collections, favorites and taste.</p>
+    </div>
+    <button id="sourcesClose" class="icon-btn" type="button" aria-label="Close library">&times;</button>
+  </div>
+
+  <div class="panel-tabs" role="tablist" aria-label="Library sections">
+    <button class="panel-tab is-active" role="tab" aria-selected="true" data-tab="collections" id="tabBtn-collections" aria-controls="tab-collections">Collections</button>
+    <button class="panel-tab" role="tab" aria-selected="false" data-tab="favorites" id="tabBtn-favorites" aria-controls="tab-favorites">Favorites <span id="favCount" class="tab-count">0</span></button>
+    <button class="panel-tab" role="tab" aria-selected="false" data-tab="interests" id="tabBtn-interests" aria-controls="tab-interests">Interests <span id="intCount" class="tab-count">0</span></button>
+  </div>
+
+  <div class="panel-body">
+    <section id="tab-collections" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-collections">
+      <div class="theme-strip" id="themeStrip" aria-label="Inspiration themes">
+        <span class="theme-label">Start with</span>
+        <button type="button" data-theme="texture">Textures</button>
+        <button type="button" data-theme="botanical">Botanical</button>
+        <button type="button" data-theme="antique map">Maps</button>
+        <button type="button" data-theme="nebula">Space</button>
+        <button type="button" data-theme="portrait">Portraits</button>
+        <button type="button" data-theme="pattern">Patterns</button>
+        <button type="button" data-theme="manuscript">Manuscripts</button>
+        <button type="button" data-theme="animal illustration">Animals</button>
+      </div>
+      <div id="sourcesList" class="sources-list"></div>
+    </section>
+
+    <section id="tab-favorites" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-favorites" hidden>
+      <div class="tab-tools">
+        <span class="tab-note">Hearted images, kept in this browser.</span>
+        <button id="clearFavorites" class="mini-btn" type="button">Clear</button>
+      </div>
+      <div id="favoritesGrid" class="favorites-grid"></div>
+      <div id="favoritesEmpty" class="tab-empty">
+        <p>Nothing saved yet.</p>
+        <p>Hover an image and press <b class="heart">♥</b>, or use the heart in the detail view.</p>
+      </div>
+    </section>
+
+    <section id="tab-interests" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn-interests" hidden>
+      <div class="interest-add">
+        <input id="interestInput" type="text" placeholder="Add a word or subject…" aria-label="Add an interest" autocomplete="off" spellcheck="false">
+        <button id="interestAdd" class="mini-btn" type="button">Add</button>
+      </div>
+      <div id="interestsBody" class="interests-body"></div>
+      <div class="tab-tools tab-tools-bottom">
+        <button id="resetInterests" class="mini-btn" type="button">Reset taste</button>
+        <button id="exportLibrary" class="mini-btn" type="button">Export</button>
+        <button id="importLibrary" class="mini-btn" type="button">Import</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+    </section>
+  </div>
+
+  <div class="panel-foot">
+    <p>Keys are stored only in this browser (<code>localStorage</code>) and sent directly to the institution's API.</p>
+    <p>Images keep their own licenses and credit. Follow the source link before reusing anything.</p>
+    <p class="panel-keys"><kbd>S</kbd> shuffle · <kbd>D</kbd> drift · <kbd>Z</kbd> focus · <kbd>?</kbd> keys · drag, scroll or arrows to wander</p>
+  </div>
+</aside>
+<div id="panelScrim" class="panel-scrim" hidden></div>
+
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
+  <div class="lightbox-scrim" data-close="1"></div>
+  <div class="lightbox-body">
+    <div class="lightbox-media">
+      <button id="lbPrev" class="lb-nav lb-prev" type="button" aria-label="Previous image">&lsaquo;</button>
+      <button id="lbNext" class="lb-nav lb-next" type="button" aria-label="Next image">&rsaquo;</button>
+      <div id="lbLoader" class="lb-loader"><span class="spinner large" aria-hidden="true"></span></div>
+      <img id="lbImage" alt="" referrerpolicy="no-referrer">
+    </div>
+    <div class="lightbox-meta">
+      <div class="lb-top">
+        <span id="lbSource" class="source-chip"></span>
+        <button id="lbClose" class="icon-btn" type="button" aria-label="Close image">&times;</button>
+      </div>
+      <h2 id="lbTitle">Untitled</h2>
+      <p id="lbCreator" class="lb-creator"></p>
+      <dl class="lb-facts">
+        <div><dt>Date</dt><dd id="lbDate">—</dd></div>
+        <div><dt>Medium</dt><dd id="lbMedium">—</dd></div>
+        <div><dt>License</dt><dd id="lbLicense">—</dd></div>
+      </dl>
+      <p id="lbDescription" class="lb-desc"></p>
+      <div class="lb-actions">
+        <button id="lbFav" class="action-btn" type="button"><span class="ico">♥</span> Favorite</button>
+        <button id="lbMore" class="action-btn" type="button"><span class="ico">+</span> More like this</button>
+        <button id="lbLess" class="action-btn" type="button"><span class="ico">−</span> Less like this</button>
+      </div>
+      <div class="lb-actions lb-actions-secondary">
+        <button id="lbHide" class="mini-btn" type="button">Hide</button>
+        <button id="lbCite" class="mini-btn" type="button">Copy citation</button>
+        <a id="lbImageLink" class="mini-btn" href="#" target="_blank" rel="noopener noreferrer">Open image ↗</a>
+      </div>
+      <a id="lbLink" class="primary-btn lb-link" href="#" target="_blank" rel="noopener noreferrer">Open at source <span aria-hidden="true">↗</span></a>
+      <p class="lb-note">Public-domain collections are not always perfectly labelled. Verify the rights statement at the source before publishing.</p>
+    </div>
+  </div>
+</div>
+
+<div id="shortcuts" class="shortcuts" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" hidden>
+  <div class="shortcuts-scrim" data-close="1"></div>
+  <div class="shortcuts-card">
+    <div class="shortcuts-head">
+      <h2>Keys &amp; gestures</h2>
+      <button id="shortcutsClose" class="icon-btn" type="button" aria-label="Close shortcuts">&times;</button>
+    </div>
+    <dl class="shortcuts-list">
+      <div><dt>Drag / scroll</dt><dd>Wander the plane</dd></div>
+      <div><dt>Arrow keys</dt><dd>Pan (hold to accelerate)</dd></div>
+      <div><dt>Ctrl + scroll, + / −</dt><dd>Zoom</dd></div>
+      <div><dt>0</dt><dd>Recenter</dd></div>
+      <div><dt>S</dt><dd>Shuffle a fresh mix</dd></div>
+      <div><dt>D</dt><dd>Drift slowly (slider next to it sets speed)</dd></div>
+      <div><dt>Z</dt><dd>Focus mode</dd></div>
+      <div><dt>C</dt><dd>Open the library</dd></div>
+      <div><dt>Color button</dt><dd>Weight the field toward a picked color</dd></div>
+      <div><dt>/</dt><dd>Search every collection</dd></div>
+      <div><dt>Hover + ♥ / + / −</dt><dd>Favorite · more like this · less like this</dd></div>
+      <div><dt>In the detail view</dt><dd>← → browse, F favorite, Esc close</dd></div>
+      <div><dt>?</dt><dd>This sheet</dd></div>
+    </dl>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/util.js"></script>
+<script src="js/library.js"></script>
+<script src="js/sources.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
